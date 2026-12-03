@@ -164,8 +164,14 @@
     {name:'YouTube', url:'https://www.youtube.com'},
     {name:'Wikipedia', url:'https://www.wikipedia.org'},
     {name:'Weather', url:'https://weather.com'},
-    {name:'News', url:'https://news.google.com'}
+    {name:'News', url:'https://news.google.com'},
+    {name:'TikTok', url:'https://www.tiktok.com'},
+    {name:'Reddit', url:'https://www.reddit.com'},
+    {name:'X', url:'https://x.com'},
+    {name:'Facebook', url:'https://www.facebook.com'}
   ];
+  /* Social defaults added 2026-12-03: also merged once into existing saved lists */
+  var SOCIALS = DEFAULTS.slice(4);
   var bookmarks = load();
   var cur = 0;
   var editing = -1, pendingDelete = -1;
@@ -179,7 +185,25 @@
   function load(){
     try {
       var raw = localStorage.getItem(KEY);
-      if (raw) { var a = JSON.parse(raw); if (Array.isArray(a)) return a; }
+      if (raw) {
+        var a = JSON.parse(raw);
+        if (Array.isArray(a)) {
+          /* one-time merge: add TikTok / Reddit / X / Facebook to existing
+             saved lists too, unless the user already has them (by domain).
+             The flag keeps a later deliberate delete from being undone. */
+          if (!localStorage.getItem(KEY + '-socials')) {
+            var have = a.map(function(b){ return domainOf(b.url); });
+            SOCIALS.forEach(function(s){
+              var d = domainOf(s.url);
+              var dup = have.some(function(h){ return h === d || h.slice(-(d.length + 1)) === '.' + d; });
+              if (!dup) a.push(s);
+            });
+            try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){}
+            try { localStorage.setItem(KEY + '-socials', '1'); } catch(e){}
+          }
+          return a;
+        }
+      }
     } catch(e){}
     return DEFAULTS.slice();
   }
