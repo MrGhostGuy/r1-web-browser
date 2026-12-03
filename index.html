@@ -286,6 +286,7 @@
   function setCur(i, silent){
     if (i === cur || i < 0 || i >= bookmarks.length) return;
     cur = i;
+    if (Date.now() - r1Last > 350) r1Target = i; /* keep wheel target in sync after swipes */
     markActive(); updateIndicator();
     if (!silent) click();
   }
@@ -307,6 +308,32 @@
     i = Math.max(0, Math.min(i, bookmarks.length - 1));
     stage.scrollTo({top: i * stage.clientHeight, behavior:'smooth'});
   }
+
+  /* ---------- Rabbit R1 hardware (Creations SDK events) ----------
+     The R1 wheel does NOT send DOM wheel events or scroll the page:
+     rabbitOS delivers window 'scrollUp' / 'scrollDown' events, and the
+     side button arrives as 'sideClick'. (Same path as Zoo-muh, which
+     works on Jeff's device.) Each notch steps one card; rapid spins
+     accumulate into the target so the carousel glides through cards. */
+  var r1Target = 0, r1Last = 0;
+  function r1Step(dir){
+    if (document.querySelector('.sheet.open') || panel.classList.contains('open')) return;
+    var now = Date.now();
+    if (now - r1Last < 45) return;
+    r1Last = now;
+    ensureAudio();
+    var base = Math.max(cur, r1Target);
+    if (dir < 0) base = Math.min(cur, r1Target);
+    r1Target = Math.max(0, Math.min(bookmarks.length - 1, base + dir));
+    goTo(r1Target);
+  }
+  window.addEventListener('scrollDown', function(){ r1Step(1); });
+  window.addEventListener('scrollUp', function(){ r1Step(-1); });
+  window.addEventListener('sideClick', function(){
+    if (document.querySelector('.sheet.open')) return;
+    if (panel.classList.contains('open')) { goAddress(); return; }
+    openSite(cur);
+  });
 
   /* extra inputs: wheel events where delivered, arrows, Enter opens */
   document.addEventListener('wheel', function(e){
