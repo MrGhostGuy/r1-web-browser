@@ -6,59 +6,102 @@
 <title>R1 Web Browser</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-  html,body { width:240px; height:282px; overflow:hidden; background:#0d1117; color:#e8eef5;
-    font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; }
-  #app { display:flex; flex-direction:column; width:240px; height:282px; }
+  html,body { width:240px; height:282px; overflow:hidden; color:#e9edf3;
+    font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    background:
+      radial-gradient(120% 90% at 50% -10%, #2a3038 0%, #14181e 55%, #0a0c10 100%); }
+  #app { display:flex; flex-direction:column; width:240px; height:282px; position:relative; }
+  #app:before { content:''; position:absolute; inset:0; pointer-events:none; opacity:.35;
+    background:repeating-linear-gradient(90deg, rgba(255,255,255,.014) 0 2px, transparent 2px 4px); }
 
-  header { background:linear-gradient(135deg,#12283f,#0d47a1); padding:7px 10px 6px; flex:0 0 auto;
-    display:flex; align-items:center; gap:7px; border-bottom:2px solid #ffb300; }
-  header .logo { font-size:19px; }
-  header h1 { font-size:15px; font-weight:700; letter-spacing:.4px; flex:1; }
-  header .count { font-size:10px; color:#bcd7f5; }
+  header { flex:0 0 auto; display:flex; align-items:center; gap:7px; padding:7px 10px 6px;
+    background:linear-gradient(180deg,#3a414b,#22272f 55%,#191d24);
+    border-bottom:1px solid #05070a;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 2px 6px rgba(0,0,0,.55); }
+  header .logo { font-size:16px; filter:drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
+  header h1 { font-size:13.5px; font-weight:800; letter-spacing:1.6px; flex:1;
+    background:linear-gradient(180deg,#fdfdff,#aeb9c6 60%,#7e8a99);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  header .count { font-size:9.5px; color:#9fb0c3; letter-spacing:.4px; }
 
-  #addrbar { padding:6px 8px 0; flex:0 0 auto; display:flex; gap:6px; }
-  #addr { flex:1; min-width:0; padding:6px 8px; font-size:12px; border-radius:8px; border:1px solid #2b3a4d;
-    background:#161e29; color:#e8eef5; outline:none; }
-  #addr:focus { border-color:#ffb300; }
-  #goBtn { padding:6px 13px; font-size:12.5px; font-weight:700; border:none; border-radius:8px;
-    background:#ffb300; color:#14100a; cursor:pointer; flex:0 0 auto; }
-  #searchbar { padding:6px 8px 2px; flex:0 0 auto; }
-  #search { width:100%; padding:6px 8px; font-size:12px; border-radius:8px; border:1px solid #2b3a4d;
-    background:#161e29; color:#e8eef5; outline:none; }
-  #search:focus { border-color:#ffb300; }
+  #addrbar { flex:0 0 auto; display:flex; gap:6px; padding:7px 9px 1px; position:relative; z-index:2; }
+  #addr { flex:1; min-width:0; padding:7px 9px; font-size:12px; border-radius:9px; color:#e9edf3; outline:none;
+    background:linear-gradient(180deg,#0c0e12,#151920);
+    border:1px solid #05070a; box-shadow:inset 0 2px 5px rgba(0,0,0,.75), inset 0 -1px 0 rgba(255,255,255,.07), 0 1px 0 rgba(255,255,255,.06); }
+  #addr:focus { border-color:#ffb300; box-shadow:inset 0 2px 5px rgba(0,0,0,.75), 0 0 0 1px #ffb300; }
+  #addr::placeholder { color:#67758a; }
+  #goBtn { flex:0 0 auto; padding:7px 14px; font-size:12.5px; font-weight:800; letter-spacing:.4px; cursor:pointer;
+    border-radius:9px; color:#1a1405; border:1px solid #7a5b00;
+    background:linear-gradient(180deg,#ffd968,#ffb300 55%,#e09e00);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65), 0 2px 5px rgba(0,0,0,.5); }
+  #goBtn:active { transform:translateY(1px); }
 
-  #list { flex:1 1 auto; overflow-y:auto; padding:6px 8px; scrollbar-width:none; }
-  #list::-webkit-scrollbar { display:none; }
-  .bm { display:flex; align-items:center; gap:8px; background:#161e29; border:1px solid #2b3a4d;
-    border-radius:10px; padding:7px 8px; margin-bottom:6px; cursor:pointer; }
-  .bm.focused { border-color:#ffb300; box-shadow:0 0 0 1px #ffb300; }
-  .bm img { width:22px; height:22px; border-radius:5px; background:#fff; flex:0 0 auto; }
-  .bm .txt { flex:1; min-width:0; }
-  .bm .name { font-size:12.5px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .bm .url { font-size:9.5px; color:#8fa6bd; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .bm .edit { flex:0 0 auto; font-size:13px; color:#ffb300; padding:4px 2px; }
-  .empty { text-align:center; color:#8fa6bd; font-size:12px; padding:22px 14px; line-height:1.5; }
+  #stage { flex:1 1 auto; position:relative; perspective:600px; overflow:hidden; }
+  .edge { position:absolute; top:0; bottom:0; width:30px; z-index:3; display:flex; align-items:center; justify-content:center;
+    font-size:17px; color:rgba(233,237,243,.5); text-shadow:0 1px 3px #000; cursor:pointer; user-select:none; }
+  #edgeL { left:0; } #edgeR { right:0; }
+  .card { position:absolute; left:50%; top:50%; width:168px; height:158px; margin:-79px 0 0 -84px;
+    border-radius:20px; padding:14px 10px 10px; text-align:center; cursor:pointer;
+    background:linear-gradient(165deg,#414a57 0%,#272d36 38%,#171b21 72%,#10131a 100%);
+    border:1px solid #05070a;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -14px 24px rgba(0,0,0,.45),
+      0 14px 26px rgba(0,0,0,.65), 0 3px 8px rgba(0,0,0,.6);
+    transition:transform .28s cubic-bezier(.2,.8,.25,1), opacity .28s;
+    will-change:transform,opacity; }
+  .card .tile { width:76px; height:76px; margin:0 auto 8px; border-radius:19px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(160deg,#f4f6f9,#c3ccd7 60%,#98a4b4);
+    border:1px solid #05070a;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -8px 14px rgba(30,40,55,.28), 0 5px 10px rgba(0,0,0,.55); }
+  .card .tile img { width:56px; height:56px; border-radius:12px; }
+  .card .tile .letter { font-size:34px; font-weight:800; color:#2a3442; display:none; }
+  .card .name { font-size:15.5px; font-weight:700; letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    text-shadow:0 1px 2px rgba(0,0,0,.7); }
+  .card .url { font-size:10px; color:#93a5bb; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card .open { margin-top:7px; font-size:9px; font-weight:800; letter-spacing:1.6px; color:#ffb300; }
+  .emptyCard { position:absolute; left:50%; top:50%; width:190px; transform:translate(-50%,-50%);
+    text-align:center; color:#93a5bb; font-size:12px; line-height:1.55; padding:0 8px; }
 
-  footer { flex:0 0 auto; padding:6px 8px 8px; }
-  #addBtn { width:100%; padding:9px; font-size:13.5px; font-weight:700; border:none; border-radius:10px;
-    background:#ffb300; color:#14100a; cursor:pointer; }
-  #addBtn:active { background:#ffc233; }
+  #dots { flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:9px; padding:1px 0 3px; }
+  #pos { font-size:9.5px; color:#8496ac; letter-spacing:1px; min-width:34px; text-align:center; }
+  .dot { width:6px; height:6px; border-radius:50%; background:#39424e; box-shadow:inset 0 1px 1px rgba(0,0,0,.8); display:inline-block; margin-right:4px; }
+  .dot.on { background:#ffb300; box-shadow:0 0 6px rgba(255,179,0,.8); }
 
-  /* form / confirm overlays */
-  .sheet { position:fixed; inset:0; background:#0d1117; display:none; flex-direction:column; padding:12px 12px 10px; z-index:5; }
+  #controls { flex:0 0 auto; display:flex; gap:6px; padding:0 9px 5px; }
+  #controls button { flex:1; padding:8px 0; font-size:12px; font-weight:700; border-radius:10px; cursor:pointer;
+    color:#dfe6ef; border:1px solid #05070a;
+    background:linear-gradient(180deg,#3d454f,#262c35 55%,#1a1f27);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 2px 5px rgba(0,0,0,.5); }
+  #controls button:active { transform:translateY(1px); }
+  #controls #openBtn { color:#1a1405; border-color:#7a5b00;
+    background:linear-gradient(180deg,#ffd968,#ffb300 55%,#e09e00);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.65), 0 2px 5px rgba(0,0,0,.5); }
+
+  footer { flex:0 0 auto; padding:0 9px 8px; }
+  #addBtn { width:100%; padding:8px; font-size:12.5px; font-weight:700; border-radius:10px; cursor:pointer;
+    color:#ffd968; border:1px dashed #6b7686; background:rgba(255,255,255,.03); }
+  #addBtn:active { background:rgba(255,255,255,.08); }
+
+  .sheet { position:fixed; inset:0; z-index:9; display:none; flex-direction:column; padding:13px 12px 10px;
+    background:radial-gradient(120% 90% at 50% -10%, #2a3038 0%, #14181e 55%, #0a0c10 100%); }
   .sheet.open { display:flex; }
-  .sheet h2 { font-size:14.5px; margin-bottom:10px; color:#ffb300; }
-  .sheet label { font-size:10.5px; color:#8fa6bd; margin:7px 0 3px; display:block; }
-  .sheet input { width:100%; padding:8px; font-size:13px; border-radius:8px; border:1px solid #2b3a4d;
-    background:#161e29; color:#e8eef5; outline:none; }
+  .sheet h2 { font-size:14.5px; margin-bottom:9px; color:#ffb300; letter-spacing:.4px; }
+  .sheet label { font-size:10px; letter-spacing:1px; color:#8496ac; margin:8px 0 3px; display:block; }
+  .sheet input { width:100%; padding:8px 9px; font-size:13px; border-radius:9px; color:#e9edf3; outline:none;
+    background:linear-gradient(180deg,#0c0e12,#151920); border:1px solid #05070a;
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.75); }
   .sheet input:focus { border-color:#ffb300; }
-  .row { display:flex; gap:7px; margin-top:14px; }
-  .row button { flex:1; padding:9px; font-size:13px; font-weight:700; border-radius:9px; border:none; cursor:pointer; }
-  .save { background:#ffb300; color:#14100a; }
-  .cancel { background:#2b3a4d; color:#e8eef5; }
-  .del { background:#5a1f1f; color:#ff9d9d; margin-top:8px; width:100%; padding:8px; font-size:12px;
-    font-weight:700; border-radius:9px; border:none; cursor:pointer; }
-  .sheet p { font-size:12px; line-height:1.5; color:#c7d5e4; }
+  .sheet p { font-size:12.5px; line-height:1.55; color:#c7d2e0; }
+  .row { display:flex; gap:7px; margin-top:15px; }
+  .row button { flex:1; padding:9px; font-size:13px; font-weight:700; border-radius:10px; cursor:pointer;
+    color:#dfe6ef; border:1px solid #05070a;
+    background:linear-gradient(180deg,#3d454f,#262c35 55%,#1a1f27);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.22); }
+  .row .save { color:#1a1405; border-color:#7a5b00;
+    background:linear-gradient(180deg,#ffd968,#ffb300 55%,#e09e00); }
+  .row .danger { color:#fff; border-color:#5f1414;
+    background:linear-gradient(180deg,#a03434,#7c2222 55%,#5f1a1a); }
+  .del { margin-top:8px; width:100%; padding:8px; font-size:12px; font-weight:700; border-radius:10px; cursor:pointer;
+    color:#ff9d9d; border:1px solid #5f1414; background:rgba(124,34,34,.18); }
 </style>
 </head>
 <body>
@@ -68,12 +111,24 @@
     <h1>WEB BROWSER</h1>
     <div class="count" id="count"></div>
   </header>
+
   <div id="addrbar">
     <input id="addr" type="text" placeholder="Type an address or search…" autocomplete="off" autocapitalize="off">
     <button id="goBtn">Go</button>
   </div>
-  <div id="searchbar"><input id="search" type="text" placeholder="Filter bookmarks…" autocomplete="off"></div>
-  <div id="list"></div>
+
+  <div id="stage">
+    <div class="edge" id="edgeL">‹</div>
+    <div class="edge" id="edgeR">›</div>
+  </div>
+
+  <div id="dots"><span id="pos"></span><span id="dotRow"></span></div>
+
+  <div id="controls">
+    <button id="editBtn">✎ Edit</button>
+    <button id="openBtn">Open</button>
+  </div>
+
   <footer><button id="addBtn">＋ Add Bookmark</button></footer>
 </div>
 
@@ -84,7 +139,7 @@
   <label for="fUrl">WEBSITE ADDRESS</label>
   <input id="fUrl" type="text" placeholder="e.g. weather.com" autocomplete="off" autocapitalize="off">
   <div class="row">
-    <button class="cancel" id="fCancel">Cancel</button>
+    <button id="fCancel">Cancel</button>
     <button class="save" id="fSave">Save</button>
   </div>
   <button class="del" id="fDelete" style="display:none">Delete this bookmark</button>
@@ -94,8 +149,8 @@
   <h2>Delete bookmark?</h2>
   <p id="delText"></p>
   <div class="row">
-    <button class="cancel" id="dCancel">Keep it</button>
-    <button class="save" id="dConfirm" style="background:#c62828;color:#fff">Delete</button>
+    <button id="dCancel">Keep it</button>
+    <button class="danger" id="dConfirm">Delete</button>
   </div>
 </div>
 
@@ -109,126 +164,136 @@
     {name:'News', url:'https://news.google.com'}
   ];
   var bookmarks = load();
-  var editing = -1;      // index being edited, -1 = adding
-  var pendingDelete = -1;
-  var focusIdx = 0;
+  var cur = 0;
+  var editing = -1, pendingDelete = -1;
+  var cardEl = null;
 
-  var listEl = document.getElementById('list');
+  var stage = document.getElementById('stage');
   var countEl = document.getElementById('count');
-  var searchEl = document.getElementById('search');
+  var posEl = document.getElementById('pos');
+  var dotRow = document.getElementById('dotRow');
 
   function load(){
     try {
       var raw = localStorage.getItem(KEY);
-      if (raw) { var arr = JSON.parse(raw); if (Array.isArray(arr)) return arr; }
+      if (raw) { var a = JSON.parse(raw); if (Array.isArray(a)) return a; }
     } catch(e){}
     return DEFAULTS.slice();
   }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(bookmarks)); } catch(e){} }
-
   function domainOf(u){ try { return new URL(u).hostname.replace(/^www\./,''); } catch(e){ return u; } }
-  function favicon(u){ return 'https://icons.duckduckgo.com/ip3/' + domainOf(u) + '.ico'; }
-
-  function visible(){
-    var q = searchEl.value.trim().toLowerCase();
-    if (!q) return bookmarks.map(function(b,i){ return {b:b, i:i}; });
-    var out = [];
-    bookmarks.forEach(function(b,i){
-      if (b.name.toLowerCase().indexOf(q) >= 0 || b.url.toLowerCase().indexOf(q) >= 0) out.push({b:b, i:i});
-    });
-    return out;
-  }
-
-  function render(){
-    var vis = visible();
-    countEl.textContent = bookmarks.length + (bookmarks.length === 1 ? ' saved' : ' saved');
-    listEl.innerHTML = '';
-    if (vis.length === 0) {
-      var d = document.createElement('div');
-      d.className = 'empty';
-      d.textContent = bookmarks.length === 0
-        ? 'No bookmarks yet. Tap “＋ Add Bookmark” to save your first site.'
-        : 'Nothing matches your search.';
-      listEl.appendChild(d);
-      return;
-    }
-    if (focusIdx >= vis.length) focusIdx = vis.length - 1;
-    if (focusIdx < 0) focusIdx = 0;
-    vis.forEach(function(item, vi){
-      var row = document.createElement('div');
-      row.className = 'bm' + (vi === focusIdx ? ' focused' : '');
-      var img = document.createElement('img');
-      img.src = favicon(item.b.url); img.alt = '';
-      img.onerror = function(){ img.style.visibility = 'hidden'; };
-      var txt = document.createElement('div'); txt.className = 'txt';
-      var nm = document.createElement('div'); nm.className = 'name'; nm.textContent = item.b.name;
-      var ur = document.createElement('div'); ur.className = 'url'; ur.textContent = domainOf(item.b.url);
-      txt.appendChild(nm); txt.appendChild(ur);
-      var ed = document.createElement('div'); ed.className = 'edit'; ed.textContent = '✎';
-      ed.addEventListener('click', function(ev){ ev.stopPropagation(); openForm(item.i); });
-      row.appendChild(img); row.appendChild(txt); row.appendChild(ed);
-      row.addEventListener('click', function(){ openSite(item.i); });
-      listEl.appendChild(row);
-    });
-  }
-
-  function openSite(i){
-    // Visit the saved site. Reopen the creation to get back to the list.
-    window.location.href = bookmarks[i].url;
-  }
-
-  /* ---------- form ---------- */
-  var formSheet = document.getElementById('formSheet');
-  var fName = document.getElementById('fName');
-  var fUrl = document.getElementById('fUrl');
-  var fDelete = document.getElementById('fDelete');
-
-  function openForm(i){
-    editing = i;
-    document.getElementById('formTitle').textContent = i >= 0 ? 'Edit Bookmark' : 'Add Bookmark';
-    fName.value = i >= 0 ? bookmarks[i].name : '';
-    fUrl.value  = i >= 0 ? bookmarks[i].url : '';
-    fDelete.style.display = i >= 0 ? 'block' : 'none';
-    formSheet.classList.add('open');
-  }
-  function closeForm(){ formSheet.classList.remove('open'); editing = -1; }
-
   function normalizeUrl(u){
     u = (u || '').trim();
     if (!u) return '';
     if (!/^https?:\/\//i.test(u)) u = 'https://' + u;
     return u;
   }
+  function openSite(i){ if (bookmarks[i]) window.location.href = bookmarks[i].url; }
 
+  function makeCard(b, transform, opacity){
+    var c = document.createElement('div');
+    c.className = 'card';
+    c.style.transform = transform;
+    c.style.opacity = opacity;
+    var tile = document.createElement('div'); tile.className = 'tile';
+    var img = document.createElement('img'); img.alt = '';
+    var letter = document.createElement('div'); letter.className = 'letter';
+    letter.textContent = (b.name || '?').trim().charAt(0).toUpperCase() || '?';
+    var d = domainOf(b.url);
+    img.src = 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(d) + '&sz=128';
+    img.onerror = function(){
+      if (img.src.indexOf('duckduckgo') < 0) { img.src = 'https://icons.duckduckgo.com/ip3/' + d + '.ico'; }
+      else { img.style.display = 'none'; letter.style.display = 'block'; }
+    };
+    tile.appendChild(img); tile.appendChild(letter);
+    var nm = document.createElement('div'); nm.className = 'name'; nm.textContent = b.name;
+    var ur = document.createElement('div'); ur.className = 'url'; ur.textContent = d;
+    var op = document.createElement('div'); op.className = 'open'; op.textContent = 'TAP TO OPEN';
+    c.appendChild(tile); c.appendChild(nm); c.appendChild(ur); c.appendChild(op);
+    c.addEventListener('click', function(){ openSite(cur); });
+    return c;
+  }
+
+  function render(dir){
+    countEl.textContent = bookmarks.length + ' SAVED';
+    var olds = stage.querySelectorAll('.card,.emptyCard');
+    for (var k = 0; k < olds.length; k++) olds[k].remove();
+    cardEl = null;
+    if (!bookmarks.length) {
+      var e = document.createElement('div');
+      e.className = 'emptyCard';
+      e.textContent = 'No bookmarks yet. Tap “＋ Add Bookmark” below to save your first site.';
+      stage.appendChild(e);
+      posEl.textContent = '0 / 0'; dotRow.innerHTML = '';
+      return;
+    }
+    if (cur < 0) cur = 0;
+    if (cur >= bookmarks.length) cur = bookmarks.length - 1;
+    var startT = 'translateX(0) rotateY(0deg) scale(1)';
+    if (dir === 1) startT = 'translateX(120px) rotateY(-32deg) scale(.9)';
+    if (dir === -1) startT = 'translateX(-120px) rotateY(32deg) scale(.9)';
+    cardEl = makeCard(bookmarks[cur], startT, dir ? 0 : 1);
+    stage.appendChild(cardEl);
+    if (dir) {
+      requestAnimationFrame(function(){ requestAnimationFrame(function(){
+        if (cardEl) { cardEl.style.transform = 'translateX(0) rotateY(0deg) scale(1)'; cardEl.style.opacity = 1; }
+      });});
+    }
+    posEl.textContent = (cur + 1) + ' / ' + bookmarks.length;
+    dotRow.innerHTML = '';
+    if (bookmarks.length <= 12) {
+      bookmarks.forEach(function(_, i){
+        var s = document.createElement('span');
+        s.className = 'dot' + (i === cur ? ' on' : '');
+        dotRow.appendChild(s);
+      });
+    }
+  }
+
+  var animLock = false;
+  function flip(dir){
+    if (animLock || bookmarks.length < 2) return;
+    var next = cur + dir;
+    if (next < 0 || next >= bookmarks.length) return;
+    animLock = true;
+    if (cardEl) {
+      cardEl.style.transform = dir === 1
+        ? 'translateX(-120px) rotateY(32deg) scale(.9)'
+        : 'translateX(120px) rotateY(-32deg) scale(.9)';
+      cardEl.style.opacity = 0;
+    }
+    setTimeout(function(){ cur = next; render(dir); animLock = false; }, 210);
+  }
+
+  document.getElementById('edgeL').addEventListener('click', function(){ flip(-1); });
+  document.getElementById('edgeR').addEventListener('click', function(){ flip(1); });
+
+  var tx = null;
+  stage.addEventListener('touchstart', function(e){ tx = e.changedTouches[0].clientX; }, {passive:true});
+  stage.addEventListener('touchend', function(e){
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (dx <= -28) flip(1); else if (dx >= 28) flip(-1);
+  }, {passive:true});
+
+  var wheelLock = false;
+  document.addEventListener('wheel', function(e){
+    if (document.querySelector('.sheet.open')) return;
+    if (wheelLock) return;
+    wheelLock = true; setTimeout(function(){ wheelLock = false; }, 240);
+    flip(e.deltaY > 0 ? 1 : -1);
+  }, {passive:true});
+  document.addEventListener('keydown', function(e){
+    if (document.querySelector('.sheet.open')) return;
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSite(cur); }
+    if (e.key === 'ArrowRight') flip(1);
+    if (e.key === 'ArrowLeft') flip(-1);
+  });
+
+  document.getElementById('openBtn').addEventListener('click', function(){ openSite(cur); });
+  document.getElementById('editBtn').addEventListener('click', function(){ if (bookmarks.length) openForm(cur); });
   document.getElementById('addBtn').addEventListener('click', function(){ openForm(-1); });
-  document.getElementById('fCancel').addEventListener('click', closeForm);
-  document.getElementById('fSave').addEventListener('click', function(){
-    var url = normalizeUrl(fUrl.value);
-    if (!url) { fUrl.focus(); return; }
-    var name = fName.value.trim() || domainOf(url);
-    if (editing >= 0) bookmarks[editing] = {name:name, url:url};
-    else bookmarks.unshift({name:name, url:url});
-    save(); closeForm(); searchEl.value=''; focusIdx = 0; render();
-  });
-  fDelete.addEventListener('click', function(){
-    pendingDelete = editing;
-    closeForm();
-    document.getElementById('delText').textContent =
-      '“' + bookmarks[pendingDelete].name + '” will be removed from your bookmarks.';
-    delSheet.classList.add('open');
-  });
 
-  /* ---------- delete confirm ---------- */
-  var delSheet = document.getElementById('delSheet');
-  document.getElementById('dCancel').addEventListener('click', function(){ delSheet.classList.remove('open'); pendingDelete = -1; });
-  document.getElementById('dConfirm').addEventListener('click', function(){
-    if (pendingDelete >= 0) { bookmarks.splice(pendingDelete, 1); save(); }
-    pendingDelete = -1; delSheet.classList.remove('open'); render();
-  });
-
-  searchEl.addEventListener('input', function(){ focusIdx = 0; render(); });
-
-  /* ---------- address bar: URL goes to the site, words go to web search ---------- */
   var addrEl = document.getElementById('addr');
   function goAddress(){
     var v = addrEl.value.trim();
@@ -242,28 +307,48 @@
   document.getElementById('goBtn').addEventListener('click', goAddress);
   addrEl.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); goAddress(); } });
 
-  /* ---------- R1 scroll wheel + side button ---------- */
-  var wheelLock = false;
-  document.addEventListener('wheel', function(e){
-    if (formSheet.classList.contains('open') || delSheet.classList.contains('open')) return;
-    if (wheelLock) return;
-    wheelLock = true; setTimeout(function(){ wheelLock = false; }, 120);
-    var vis = visible(); if (!vis.length) return;
-    focusIdx += (e.deltaY > 0 ? 1 : -1);
-    if (focusIdx < 0) focusIdx = 0;
-    if (focusIdx >= vis.length) focusIdx = vis.length - 1;
-    render();
-    var rows = listEl.querySelectorAll('.bm');
-    if (rows[focusIdx]) rows[focusIdx].scrollIntoView({block:'nearest'});
-  }, {passive:true});
-  document.addEventListener('keydown', function(e){
-    if (e.key === 'Enter' || e.key === ' ') {
-      if (formSheet.classList.contains('open') || delSheet.classList.contains('open')) return;
-      var vis = visible(); if (vis.length && vis[focusIdx]) { e.preventDefault(); openSite(vis[focusIdx].i); }
+  var formSheet = document.getElementById('formSheet');
+  var fName = document.getElementById('fName');
+  var fUrl = document.getElementById('fUrl');
+  var fDelete = document.getElementById('fDelete');
+  var delSheet = document.getElementById('delSheet');
+
+  function openForm(i){
+    editing = i;
+    document.getElementById('formTitle').textContent = i >= 0 ? 'Edit Bookmark' : 'Add Bookmark';
+    fName.value = i >= 0 ? bookmarks[i].name : '';
+    fUrl.value  = i >= 0 ? bookmarks[i].url : '';
+    fDelete.style.display = i >= 0 ? 'block' : 'none';
+    formSheet.classList.add('open');
+  }
+  function closeForm(){ formSheet.classList.remove('open'); editing = -1; }
+
+  document.getElementById('fCancel').addEventListener('click', closeForm);
+  document.getElementById('fSave').addEventListener('click', function(){
+    var url = normalizeUrl(fUrl.value);
+    if (!url) { fUrl.focus(); return; }
+    var name = fName.value.trim() || domainOf(url);
+    if (editing >= 0) bookmarks[editing] = {name:name, url:url};
+    else { bookmarks.unshift({name:name, url:url}); cur = 0; }
+    save(); closeForm(); render(0);
+  });
+  fDelete.addEventListener('click', function(){
+    pendingDelete = editing; closeForm();
+    document.getElementById('delText').textContent =
+      '“' + bookmarks[pendingDelete].name + '” will be removed from your bookmarks.';
+    delSheet.classList.add('open');
+  });
+  document.getElementById('dCancel').addEventListener('click', function(){ delSheet.classList.remove('open'); pendingDelete = -1; });
+  document.getElementById('dConfirm').addEventListener('click', function(){
+    if (pendingDelete >= 0) {
+      bookmarks.splice(pendingDelete, 1);
+      if (cur >= bookmarks.length) cur = bookmarks.length - 1;
+      save();
     }
+    pendingDelete = -1; delSheet.classList.remove('open'); render(0);
   });
 
-  render();
+  render(0);
 })();
 </script>
 </body>
