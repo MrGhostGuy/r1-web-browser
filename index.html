@@ -165,7 +165,7 @@
     {name:'Wikipedia', url:'https://www.wikipedia.org'},
     {name:'Weather', url:'https://weather.com'},
     {name:'News', url:'https://news.google.com'},
-    {name:'TikTok', url:'https://www.tiktok.com'},
+    {name:'TikTok Viewer', url:'https://tik.ninja'},
     {name:'Reddit', url:'https://www.reddit.com'},
     {name:'X', url:'https://x.com'},
     {name:'Facebook', url:'https://www.facebook.com'}
@@ -200,6 +200,21 @@
             });
             try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){}
             try { localStorage.setItem(KEY + '-socials', '1'); } catch(e){}
+          }
+          /* one-time fix-up: tiktok.com throws a TikTok Lite prompt that
+             dead-ends inside the R1 web view, so point any saved TikTok
+             bookmark at the tik.ninja viewer instead. Flagged once, so a
+             bookmark Jeff deliberately changes later is left alone. */
+          if (!localStorage.getItem(KEY + '-ttfix')) {
+            a.forEach(function(b){
+              var d = domainOf(b.url);
+              if (d === 'tiktok.com' || d.slice(-11) === '.tiktok.com') {
+                b.url = 'https://tik.ninja';
+                if (b.name === 'TikTok') b.name = 'TikTok Viewer';
+              }
+            });
+            try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){}
+            try { localStorage.setItem(KEY + '-ttfix', '1'); } catch(e){}
           }
           return a;
         }
