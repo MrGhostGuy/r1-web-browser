@@ -165,7 +165,7 @@
     {name:'Wikipedia', url:'https://www.wikipedia.org'},
     {name:'Weather', url:'https://weather.com'},
     {name:'News', url:'https://news.google.com'},
-    {name:'TikTok Viewer', url:'https://tik.ninja'},
+    {name:'TikTok Viewer', url:'https://urlebird.com'},
     {name:'Reddit', url:'https://www.reddit.com'},
     {name:'X', url:'https://x.com'},
     {name:'Facebook', url:'https://www.facebook.com'}
@@ -201,20 +201,22 @@
             try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){}
             try { localStorage.setItem(KEY + '-socials', '1'); } catch(e){}
           }
-          /* one-time fix-up: tiktok.com throws a TikTok Lite prompt that
-             dead-ends inside the R1 web view, so point any saved TikTok
-             bookmark at the tik.ninja viewer instead. Flagged once, so a
+          /* one-time fix-ups: tiktok.com throws a TikTok Lite prompt that
+             dead-ends inside the R1 web view, and tik.ninja (the first
+             viewer used) has no trending feed — so point any saved TikTok
+             bookmark at urlebird.com, which has a scrollable Trending
+             home page plus search. Flagged once per fix version, so a
              bookmark Jeff deliberately changes later is left alone. */
-          if (!localStorage.getItem(KEY + '-ttfix')) {
+          if (!localStorage.getItem(KEY + '-ttfix2')) {
             a.forEach(function(b){
               var d = domainOf(b.url);
-              if (d === 'tiktok.com' || d.slice(-11) === '.tiktok.com') {
-                b.url = 'https://tik.ninja';
-                if (b.name === 'TikTok') b.name = 'TikTok Viewer';
+              if (d === 'tiktok.com' || d.slice(-11) === '.tiktok.com' || d === 'tik.ninja') {
+                b.url = 'https://urlebird.com';
+                if (b.name === 'TikTok' || b.name === 'TikTok Viewer') b.name = 'TikTok Viewer';
               }
             });
             try { localStorage.setItem(KEY, JSON.stringify(a)); } catch(e){}
-            try { localStorage.setItem(KEY + '-ttfix', '1'); } catch(e){}
+            try { localStorage.setItem(KEY + '-ttfix2', '1'); } catch(e){}
           }
           return a;
         }
