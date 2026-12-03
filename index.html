@@ -74,11 +74,14 @@
 
   /* ---------- bottom status strip ---------- */
   #status { flex:0 0 auto; position:relative; z-index:2; display:flex; align-items:center; justify-content:center;
-    gap:9px; padding:4px 0 7px; }
-  #pos { font-size:9.5px; color:#8496ac; letter-spacing:1.2px; min-width:34px; text-align:center; }
-  .dot { width:6px; height:6px; border-radius:50%; background:#39424e; display:inline-block; margin-right:4px;
-    box-shadow:inset 0 1px 1px rgba(0,0,0,.8); transition:background .2s; }
-  .dot.on { background:#ffb300; box-shadow:0 0 6px rgba(255,179,0,.85); }
+    padding:4px 0 7px; }
+  #pos { font-size:9.5px; color:#8496ac; letter-spacing:1.2px; text-align:center; }
+  /* vertical page dots: right edge, matching the vertical scroll direction */
+  #dotCol { position:absolute; right:9px; top:50%; transform:translateY(-50%); z-index:5;
+    display:flex; flex-direction:column; gap:7px; align-items:center; }
+  .dot { width:6px; height:6px; border-radius:50%; background:#39424e; display:block;
+    box-shadow:inset 0 1px 1px rgba(0,0,0,.8); transition:background .2s, transform .2s; }
+  .dot.on { background:#ffb300; box-shadow:0 0 6px rgba(255,179,0,.85); transform:scale(1.35); }
 
   /* ---------- sheets ---------- */
   .sheet { position:fixed; inset:0; z-index:9; display:none; flex-direction:column; padding:13px 12px 10px;
@@ -127,7 +130,9 @@
     <svg viewBox="0 0 24 24"><path d="M4 20l4.5-1L20 7.5a2.1 2.1 0 0 0-3-3L5.5 16z"/><line x1="14.5" y1="6.5" x2="17.5" y2="9.5"/></svg>
   </div>
 
-  <div id="status"><span id="pos"></span><span id="dotRow"></span></div>
+  <div id="dotCol"></div>
+
+  <div id="status"><span id="pos"></span></div>
 </div>
 
 <div class="sheet" id="formSheet">
@@ -167,7 +172,7 @@
 
   var stage = document.getElementById('stage');
   var posEl = document.getElementById('pos');
-  var dotRow = document.getElementById('dotRow');
+  var dotRow = document.getElementById('dotCol');
   var panel = document.getElementById('panel');
   var addrEl = document.getElementById('addr');
 
