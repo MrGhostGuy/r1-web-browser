@@ -8,79 +8,79 @@
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html,body { width:240px; height:282px; overflow:hidden; color:#e9edf3;
     font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
-    background:
-      radial-gradient(120% 90% at 50% -10%, #2a3038 0%, #14181e 55%, #0a0c10 100%); }
+    background:radial-gradient(120% 95% at 50% -10%, #2b313a 0%, #14181e 55%, #090b0f 100%); }
   #app { display:flex; flex-direction:column; width:240px; height:282px; position:relative; }
-  #app:before { content:''; position:absolute; inset:0; pointer-events:none; opacity:.35;
+  #app:before { content:''; position:absolute; inset:0; pointer-events:none; opacity:.35; z-index:0;
     background:repeating-linear-gradient(90deg, rgba(255,255,255,.014) 0 2px, transparent 2px 4px); }
 
-  header { flex:0 0 auto; display:flex; align-items:center; gap:7px; padding:7px 10px 6px;
-    background:linear-gradient(180deg,#3a414b,#22272f 55%,#191d24);
-    border-bottom:1px solid #05070a;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 2px 6px rgba(0,0,0,.55); }
-  header .logo { font-size:16px; filter:drop-shadow(0 1px 1px rgba(0,0,0,.6)); }
-  header h1 { font-size:13.5px; font-weight:800; letter-spacing:1.6px; flex:1;
-    background:linear-gradient(180deg,#fdfdff,#aeb9c6 60%,#7e8a99);
-    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
-  header .count { font-size:9.5px; color:#9fb0c3; letter-spacing:.4px; }
+  /* ---------- floating corner buttons ---------- */
+  .fab { position:absolute; top:8px; width:34px; height:34px; border-radius:50%; z-index:6;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+    color:#e9edf3; border:1px solid #05070a;
+    background:linear-gradient(180deg,#454e5a,#272d36 55%,#1a1f27);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.28), 0 3px 7px rgba(0,0,0,.55); }
+  .fab:active { transform:translateY(1px); }
+  .fab svg { width:17px; height:17px; fill:none; stroke:#dfe6ef; stroke-width:2.2; stroke-linecap:round; }
+  #searchBtn { left:8px; }
+  #addBtn { right:8px; }
+  #addBtn svg { stroke:#ffd968; }
+  #editBtn { position:absolute; right:8px; bottom:26px; width:30px; height:30px; z-index:6; }
+  #editBtn svg { width:14px; height:14px; }
 
-  #addrbar { flex:0 0 auto; display:flex; gap:6px; padding:7px 9px 1px; position:relative; z-index:2; }
-  #addr { flex:1; min-width:0; padding:7px 9px; font-size:12px; border-radius:9px; color:#e9edf3; outline:none;
-    background:linear-gradient(180deg,#0c0e12,#151920);
-    border:1px solid #05070a; box-shadow:inset 0 2px 5px rgba(0,0,0,.75), inset 0 -1px 0 rgba(255,255,255,.07), 0 1px 0 rgba(255,255,255,.06); }
-  #addr:focus { border-color:#ffb300; box-shadow:inset 0 2px 5px rgba(0,0,0,.75), 0 0 0 1px #ffb300; }
+  /* ---------- pull-down search / address panel ---------- */
+  #panel { position:absolute; top:0; left:0; right:0; z-index:7; padding:10px 9px 9px;
+    transform:translateY(-110%); transition:transform .3s cubic-bezier(.2,.85,.3,1);
+    background:linear-gradient(180deg,#333a44,#20252d 70%,#191d24);
+    border-bottom:1px solid #05070a;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.2), 0 8px 18px rgba(0,0,0,.6); }
+  #panel.open { transform:translateY(0); }
+  #panel .rowin { display:flex; gap:6px; }
+  #addr { flex:1; min-width:0; padding:8px 9px; font-size:12.5px; border-radius:9px; color:#e9edf3; outline:none;
+    background:linear-gradient(180deg,#0b0d11,#141920);
+    border:1px solid #05070a; box-shadow:inset 0 2px 5px rgba(0,0,0,.8); }
+  #addr:focus { border-color:#ffb300; }
   #addr::placeholder { color:#67758a; }
-  #goBtn { flex:0 0 auto; padding:7px 14px; font-size:12.5px; font-weight:800; letter-spacing:.4px; cursor:pointer;
+  #goBtn { flex:0 0 auto; padding:8px 14px; font-size:12.5px; font-weight:800; cursor:pointer;
     border-radius:9px; color:#1a1405; border:1px solid #7a5b00;
     background:linear-gradient(180deg,#ffd968,#ffb300 55%,#e09e00);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.65), 0 2px 5px rgba(0,0,0,.5); }
-  #goBtn:active { transform:translateY(1px); }
+  #panel .hint { margin-top:6px; font-size:9.5px; color:#8496ac; letter-spacing:.3px; }
 
-  #stage { flex:1 1 auto; position:relative; perspective:600px; overflow:hidden; }
-  .edge { position:absolute; top:0; bottom:0; width:30px; z-index:3; display:flex; align-items:center; justify-content:center;
-    font-size:17px; color:rgba(233,237,243,.5); text-shadow:0 1px 3px #000; cursor:pointer; user-select:none; }
-  #edgeL { left:0; } #edgeR { right:0; }
-  .card { position:absolute; left:50%; top:50%; width:168px; height:158px; margin:-79px 0 0 -84px;
-    border-radius:20px; padding:14px 10px 10px; text-align:center; cursor:pointer;
-    background:linear-gradient(165deg,#414a57 0%,#272d36 38%,#171b21 72%,#10131a 100%);
+  /* ---------- vertical snap carousel ---------- */
+  #stage { flex:1 1 auto; position:relative; z-index:1; overflow-y:auto; overflow-x:hidden;
+    scroll-snap-type:y mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  #stage::-webkit-scrollbar { display:none; }
+  .page { height:100%; scroll-snap-align:center; scroll-snap-stop:always;
+    display:flex; align-items:center; justify-content:center; }
+  .card { width:178px; height:196px; border-radius:22px; padding:18px 10px 12px; text-align:center; cursor:pointer;
+    background:linear-gradient(165deg,#434c5a 0%,#282e37 38%,#171b21 72%,#10131a 100%);
     border:1px solid #05070a;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -14px 24px rgba(0,0,0,.45),
-      0 14px 26px rgba(0,0,0,.65), 0 3px 8px rgba(0,0,0,.6);
-    transition:transform .28s cubic-bezier(.2,.8,.25,1), opacity .28s;
-    will-change:transform,opacity; }
-  .card .tile { width:76px; height:76px; margin:0 auto 8px; border-radius:19px; display:flex; align-items:center; justify-content:center;
-    background:linear-gradient(160deg,#f4f6f9,#c3ccd7 60%,#98a4b4);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35), inset 0 -16px 26px rgba(0,0,0,.45),
+      0 16px 28px rgba(0,0,0,.65), 0 3px 8px rgba(0,0,0,.6);
+    transform:scale(.88); opacity:.45; filter:brightness(.75);
+    transition:transform .25s ease, opacity .25s ease, filter .25s ease; }
+  .page.active .card { transform:scale(1); opacity:1; filter:brightness(1); }
+  .card .tile { width:88px; height:88px; margin:0 auto 10px; border-radius:22px; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(160deg,#f5f7fa,#c3ccd7 60%,#96a3b3);
     border:1px solid #05070a;
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -8px 14px rgba(30,40,55,.28), 0 5px 10px rgba(0,0,0,.55); }
-  .card .tile img { width:56px; height:56px; border-radius:12px; }
-  .card .tile .letter { font-size:34px; font-weight:800; color:#2a3442; display:none; }
-  .card .name { font-size:15.5px; font-weight:700; letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -9px 15px rgba(30,40,55,.28), 0 6px 12px rgba(0,0,0,.55); }
+  .card .tile img { width:64px; height:64px; border-radius:14px; }
+  .card .tile .letter { font-size:40px; font-weight:800; color:#2a3442; display:none; }
+  .card .name { font-size:16.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
     text-shadow:0 1px 2px rgba(0,0,0,.7); }
-  .card .url { font-size:10px; color:#93a5bb; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .card .open { margin-top:7px; font-size:9px; font-weight:800; letter-spacing:1.6px; color:#ffb300; }
-  .emptyCard { position:absolute; left:50%; top:50%; width:190px; transform:translate(-50%,-50%);
-    text-align:center; color:#93a5bb; font-size:12px; line-height:1.55; padding:0 8px; }
+  .card .url { font-size:10.5px; color:#93a5bb; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .card .open { margin-top:9px; font-size:9px; font-weight:800; letter-spacing:1.8px; color:#ffb300; }
+  .emptyNote { text-align:center; color:#93a5bb; font-size:12.5px; line-height:1.6; padding:0 26px; }
 
-  #dots { flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:9px; padding:1px 0 3px; }
-  #pos { font-size:9.5px; color:#8496ac; letter-spacing:1px; min-width:34px; text-align:center; }
-  .dot { width:6px; height:6px; border-radius:50%; background:#39424e; box-shadow:inset 0 1px 1px rgba(0,0,0,.8); display:inline-block; margin-right:4px; }
-  .dot.on { background:#ffb300; box-shadow:0 0 6px rgba(255,179,0,.8); }
+  /* ---------- bottom status strip ---------- */
+  #status { flex:0 0 auto; position:relative; z-index:2; display:flex; align-items:center; justify-content:center;
+    gap:9px; padding:4px 0 7px; }
+  #pos { font-size:9.5px; color:#8496ac; letter-spacing:1.2px; min-width:34px; text-align:center; }
+  .dot { width:6px; height:6px; border-radius:50%; background:#39424e; display:inline-block; margin-right:4px;
+    box-shadow:inset 0 1px 1px rgba(0,0,0,.8); transition:background .2s; }
+  .dot.on { background:#ffb300; box-shadow:0 0 6px rgba(255,179,0,.85); }
 
-  #controls { flex:0 0 auto; display:flex; gap:6px; padding:0 9px 5px; }
-  #controls button { flex:1; padding:8px 0; font-size:12px; font-weight:700; border-radius:10px; cursor:pointer;
-    color:#dfe6ef; border:1px solid #05070a;
-    background:linear-gradient(180deg,#3d454f,#262c35 55%,#1a1f27);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 2px 5px rgba(0,0,0,.5); }
-  #controls button:active { transform:translateY(1px); }
-  #controls #openBtn { color:#1a1405; border-color:#7a5b00;
-    background:linear-gradient(180deg,#ffd968,#ffb300 55%,#e09e00);
-    box-shadow:inset 0 1px 0 rgba(255,255,255,.65), 0 2px 5px rgba(0,0,0,.5); }
-
-  footer { flex:0 0 auto; padding:0 9px 8px; }
-  #addBtn { width:100%; padding:8px; font-size:12.5px; font-weight:700; border-radius:10px; cursor:pointer;
-    color:#ffd968; border:1px dashed #6b7686; background:rgba(255,255,255,.03); }
-  #addBtn:active { background:rgba(255,255,255,.08); }
-
+  /* ---------- sheets ---------- */
   .sheet { position:fixed; inset:0; z-index:9; display:none; flex-direction:column; padding:13px 12px 10px;
     background:radial-gradient(120% 90% at 50% -10%, #2a3038 0%, #14181e 55%, #0a0c10 100%); }
   .sheet.open { display:flex; }
@@ -106,30 +106,28 @@
 </head>
 <body>
 <div id="app">
-  <header>
-    <div class="logo">🌐</div>
-    <h1>WEB BROWSER</h1>
-    <div class="count" id="count"></div>
-  </header>
-
-  <div id="addrbar">
-    <input id="addr" type="text" placeholder="Type an address or search…" autocomplete="off" autocapitalize="off">
-    <button id="goBtn">Go</button>
+  <div class="fab" id="searchBtn" title="Search / address">
+    <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><line x1="15.5" y1="15.5" x2="21" y2="21"/></svg>
+  </div>
+  <div class="fab" id="addBtn" title="Add bookmark">
+    <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
   </div>
 
-  <div id="stage">
-    <div class="edge" id="edgeL">‹</div>
-    <div class="edge" id="edgeR">›</div>
+  <div id="panel">
+    <div class="rowin">
+      <input id="addr" type="text" placeholder="Type an address or search…" autocomplete="off" autocapitalize="off">
+      <button id="goBtn">Go</button>
+    </div>
+    <div class="hint">Address → visit it · Words → web search · Tap 🔍 again to close</div>
   </div>
 
-  <div id="dots"><span id="pos"></span><span id="dotRow"></span></div>
+  <div id="stage"></div>
 
-  <div id="controls">
-    <button id="editBtn">✎ Edit</button>
-    <button id="openBtn">Open</button>
+  <div class="fab" id="editBtn" title="Edit current bookmark">
+    <svg viewBox="0 0 24 24"><path d="M4 20l4.5-1L20 7.5a2.1 2.1 0 0 0-3-3L5.5 16z"/><line x1="14.5" y1="6.5" x2="17.5" y2="9.5"/></svg>
   </div>
 
-  <footer><button id="addBtn">＋ Add Bookmark</button></footer>
+  <div id="status"><span id="pos"></span><span id="dotRow"></span></div>
 </div>
 
 <div class="sheet" id="formSheet">
@@ -166,12 +164,12 @@
   var bookmarks = load();
   var cur = 0;
   var editing = -1, pendingDelete = -1;
-  var cardEl = null;
 
   var stage = document.getElementById('stage');
-  var countEl = document.getElementById('count');
   var posEl = document.getElementById('pos');
   var dotRow = document.getElementById('dotRow');
+  var panel = document.getElementById('panel');
+  var addrEl = document.getElementById('addr');
 
   function load(){
     try {
@@ -190,11 +188,45 @@
   }
   function openSite(i){ if (bookmarks[i]) window.location.href = bookmarks[i].url; }
 
-  function makeCard(b, transform, opacity){
+  /* ---------- click sound (WebAudio tick) ---------- */
+  var actx = null;
+  function ensureAudio(){
+    if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){} }
+    if (actx && actx.state === 'suspended') actx.resume();
+  }
+  function click(){
+    if (!actx) return;
+    try {
+      var t = actx.currentTime;
+      var dur = 0.035;
+      var buf = actx.createBuffer(1, Math.ceil(actx.sampleRate * dur), actx.sampleRate);
+      var ch = buf.getChannelData(0);
+      for (var i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / ch.length);
+      var src = actx.createBufferSource(); src.buffer = buf;
+      var f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 2400; f.Q.value = 1.1;
+      var g = actx.createGain();
+      g.gain.setValueAtTime(0.5, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      src.connect(f); f.connect(g); g.connect(actx.destination);
+      src.start(t);
+      var o = actx.createOscillator(); o.type = 'sine'; o.frequency.value = 340;
+      var g2 = actx.createGain();
+      g2.gain.setValueAtTime(0.12, t);
+      g2.gain.exponentialRampToValueAtTime(0.001, t + 0.05);
+      o.connect(g2); g2.connect(actx.destination);
+      o.start(t); o.stop(t + 0.055);
+    } catch(e){}
+  }
+  ['pointerdown','touchstart','wheel','keydown'].forEach(function(ev){
+    document.addEventListener(ev, ensureAudio, {passive:true});
+  });
+
+  /* ---------- build pages ---------- */
+  function makeCard(b, idx){
+    var page = document.createElement('div');
+    page.className = 'page';
     var c = document.createElement('div');
     c.className = 'card';
-    c.style.transform = transform;
-    c.style.opacity = opacity;
     var tile = document.createElement('div'); tile.className = 'tile';
     var img = document.createElement('img'); img.alt = '';
     var letter = document.createElement('div'); letter.className = 'letter';
@@ -210,36 +242,38 @@
     var ur = document.createElement('div'); ur.className = 'url'; ur.textContent = d;
     var op = document.createElement('div'); op.className = 'open'; op.textContent = 'TAP TO OPEN';
     c.appendChild(tile); c.appendChild(nm); c.appendChild(ur); c.appendChild(op);
-    c.addEventListener('click', function(){ openSite(cur); });
-    return c;
+    c.addEventListener('click', function(){ openSite(idx); });
+    page.appendChild(c);
+    return page;
   }
 
-  function render(dir){
-    countEl.textContent = bookmarks.length + ' SAVED';
-    var olds = stage.querySelectorAll('.card,.emptyCard');
-    for (var k = 0; k < olds.length; k++) olds[k].remove();
-    cardEl = null;
+  function render(keepIdx){
+    stage.innerHTML = '';
     if (!bookmarks.length) {
-      var e = document.createElement('div');
-      e.className = 'emptyCard';
-      e.textContent = 'No bookmarks yet. Tap “＋ Add Bookmark” below to save your first site.';
-      stage.appendChild(e);
+      var p = document.createElement('div');
+      p.className = 'page active';
+      var n = document.createElement('div');
+      n.className = 'emptyNote';
+      n.textContent = 'No bookmarks yet. Tap the ＋ in the top-right corner to save your first site.';
+      p.appendChild(n); stage.appendChild(p);
       posEl.textContent = '0 / 0'; dotRow.innerHTML = '';
+      document.getElementById('editBtn').style.display = 'none';
       return;
     }
-    if (cur < 0) cur = 0;
-    if (cur >= bookmarks.length) cur = bookmarks.length - 1;
-    var startT = 'translateX(0) rotateY(0deg) scale(1)';
-    if (dir === 1) startT = 'translateX(120px) rotateY(-32deg) scale(.9)';
-    if (dir === -1) startT = 'translateX(-120px) rotateY(32deg) scale(.9)';
-    cardEl = makeCard(bookmarks[cur], startT, dir ? 0 : 1);
-    stage.appendChild(cardEl);
-    if (dir) {
-      requestAnimationFrame(function(){ requestAnimationFrame(function(){
-        if (cardEl) { cardEl.style.transform = 'translateX(0) rotateY(0deg) scale(1)'; cardEl.style.opacity = 1; }
-      });});
-    }
-    posEl.textContent = (cur + 1) + ' / ' + bookmarks.length;
+    document.getElementById('editBtn').style.display = 'flex';
+    if (typeof keepIdx === 'number') cur = Math.max(0, Math.min(keepIdx, bookmarks.length - 1));
+    bookmarks.forEach(function(b, i){ stage.appendChild(makeCard(b, i)); });
+    updateIndicator();
+    stage.scrollTop = cur * stage.clientHeight;
+    markActive();
+  }
+
+  function markActive(){
+    var pages = stage.querySelectorAll('.page');
+    pages.forEach(function(p, i){ p.classList.toggle('active', i === cur); });
+  }
+  function updateIndicator(){
+    posEl.textContent = bookmarks.length ? (cur + 1) + ' / ' + bookmarks.length : '0 / 0';
     dotRow.innerHTML = '';
     if (bookmarks.length <= 12) {
       bookmarks.forEach(function(_, i){
@@ -249,52 +283,51 @@
       });
     }
   }
-
-  var animLock = false;
-  function flip(dir){
-    if (animLock || bookmarks.length < 2) return;
-    var next = cur + dir;
-    if (next < 0 || next >= bookmarks.length) return;
-    animLock = true;
-    if (cardEl) {
-      cardEl.style.transform = dir === 1
-        ? 'translateX(-120px) rotateY(32deg) scale(.9)'
-        : 'translateX(120px) rotateY(-32deg) scale(.9)';
-      cardEl.style.opacity = 0;
-    }
-    setTimeout(function(){ cur = next; render(dir); animLock = false; }, 210);
+  function setCur(i, silent){
+    if (i === cur || i < 0 || i >= bookmarks.length) return;
+    cur = i;
+    markActive(); updateIndicator();
+    if (!silent) click();
   }
 
-  document.getElementById('edgeL').addEventListener('click', function(){ flip(-1); });
-  document.getElementById('edgeR').addEventListener('click', function(){ flip(1); });
-
-  var tx = null;
-  stage.addEventListener('touchstart', function(e){ tx = e.changedTouches[0].clientX; }, {passive:true});
-  stage.addEventListener('touchend', function(e){
-    if (tx === null) return;
-    var dx = e.changedTouches[0].clientX - tx; tx = null;
-    if (dx <= -28) flip(1); else if (dx >= 28) flip(-1);
+  /* ---------- scrolling: native (R1 wheel + swipe) drives the carousel ---------- */
+  var raf = null;
+  stage.addEventListener('scroll', function(){
+    if (raf) return;
+    raf = requestAnimationFrame(function(){
+      raf = null;
+      var h = stage.clientHeight;
+      if (!h || !bookmarks.length) return;
+      setCur(Math.round(stage.scrollTop / h));
+    });
   }, {passive:true});
 
-  var wheelLock = false;
+  function goTo(i){
+    if (!bookmarks.length) return;
+    i = Math.max(0, Math.min(i, bookmarks.length - 1));
+    stage.scrollTo({top: i * stage.clientHeight, behavior:'smooth'});
+  }
+
+  /* extra inputs: wheel events where delivered, arrows, Enter opens */
   document.addEventListener('wheel', function(e){
-    if (document.querySelector('.sheet.open')) return;
-    if (wheelLock) return;
-    wheelLock = true; setTimeout(function(){ wheelLock = false; }, 240);
-    flip(e.deltaY > 0 ? 1 : -1);
-  }, {passive:true});
+    if (document.querySelector('.sheet.open') || panel.classList.contains('open')) return;
+    if (e.target === stage || stage.contains(e.target)) return; /* native scroll handles it */
+    e.preventDefault();
+    goTo(cur + (e.deltaY > 0 ? 1 : -1));
+  });
   document.addEventListener('keydown', function(e){
     if (document.querySelector('.sheet.open')) return;
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSite(cur); }
-    if (e.key === 'ArrowRight') flip(1);
-    if (e.key === 'ArrowLeft') flip(-1);
+    if (panel.classList.contains('open')) { if (e.key === 'Enter') { e.preventDefault(); goAddress(); } return; }
+    if (e.key === 'ArrowDown' || e.key === 'PageDown') { e.preventDefault(); goTo(cur + 1); }
+    else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); goTo(cur - 1); }
+    else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openSite(cur); }
   });
 
-  document.getElementById('openBtn').addEventListener('click', function(){ openSite(cur); });
-  document.getElementById('editBtn').addEventListener('click', function(){ if (bookmarks.length) openForm(cur); });
-  document.getElementById('addBtn').addEventListener('click', function(){ openForm(-1); });
-
-  var addrEl = document.getElementById('addr');
+  /* ---------- pull-down panel ---------- */
+  document.getElementById('searchBtn').addEventListener('click', function(){
+    var open = panel.classList.toggle('open');
+    if (open) setTimeout(function(){ addrEl.focus(); }, 280);
+  });
   function goAddress(){
     var v = addrEl.value.trim();
     if (!v) return;
@@ -306,6 +339,10 @@
   }
   document.getElementById('goBtn').addEventListener('click', goAddress);
   addrEl.addEventListener('keydown', function(e){ if (e.key === 'Enter') { e.preventDefault(); goAddress(); } });
+
+  /* ---------- add / edit / delete ---------- */
+  document.getElementById('addBtn').addEventListener('click', function(){ openForm(-1); });
+  document.getElementById('editBtn').addEventListener('click', function(){ if (bookmarks.length) openForm(cur); });
 
   var formSheet = document.getElementById('formSheet');
   var fName = document.getElementById('fName');
@@ -328,9 +365,8 @@
     var url = normalizeUrl(fUrl.value);
     if (!url) { fUrl.focus(); return; }
     var name = fName.value.trim() || domainOf(url);
-    if (editing >= 0) bookmarks[editing] = {name:name, url:url};
-    else { bookmarks.unshift({name:name, url:url}); cur = 0; }
-    save(); closeForm(); render(0);
+    if (editing >= 0) { bookmarks[editing] = {name:name, url:url}; save(); closeForm(); render(cur); }
+    else { bookmarks.unshift({name:name, url:url}); save(); closeForm(); render(0); }
   });
   fDelete.addEventListener('click', function(){
     pendingDelete = editing; closeForm();
@@ -340,12 +376,8 @@
   });
   document.getElementById('dCancel').addEventListener('click', function(){ delSheet.classList.remove('open'); pendingDelete = -1; });
   document.getElementById('dConfirm').addEventListener('click', function(){
-    if (pendingDelete >= 0) {
-      bookmarks.splice(pendingDelete, 1);
-      if (cur >= bookmarks.length) cur = bookmarks.length - 1;
-      save();
-    }
-    pendingDelete = -1; delSheet.classList.remove('open'); render(0);
+    if (pendingDelete >= 0) { bookmarks.splice(pendingDelete, 1); save(); }
+    pendingDelete = -1; delSheet.classList.remove('open'); render(cur);
   });
 
   render(0);
